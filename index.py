@@ -1,8 +1,9 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
+import pandas as pd
 
 # read the CSV file into a DataFrame
-df = pd.read_csv('../loan_data.csv')
+df = pd.read_csv('./loan_data.csv')
 
 
 # Fill missing values with mode for categorical columns
@@ -63,31 +64,66 @@ for factor in factor_list:
     all_summaries.append(summary_df)
 
 master_summary = pd.concat(all_summaries,ignore_index=True)
-print(master_summary)
 
+median_loan_amount = df['LoanAmount'].median()
+df['LoanAmount'] = df['LoanAmount'].fillna(median_loan_amount)
 
-# make chart numeric for plotting
+loan_amount_table = df.pivot_table(
+    values='LoanAmount',
+    index='Married',
+    columns='Credit_History',
+    aggfunc='mean'
 
-master_summary['Rejection_Rate (%)'] = master_summary['Rejection Rate (%)'].str.replace('%', '').astype(float)
-
-
-plt.figure(figsize=(12, 6)) 
-
-
-sns.barplot(
-    x='Category',                 
-    y='Rejection_Rate (%)',        
-    hue='Factor',                   
-    data=master_summary,
-    palette='viridis'               
 )
 
-plt.title('Loan Application Rejection Risk by Key Applicant Factors', fontsize=16)
-plt.ylabel('Rejection Rate (%)', fontsize=12)
-plt.xlabel('Category', fontsize=12)
-plt.xticks(rotation=45, ha='right') 
-plt.legend(title='Risk Factor')
-plt.grid(axis='y', linestyle='--', alpha=0.7) 
-plt.tight_layout() 
+# apply method
 
-plt.show() 
+df['Total_Income'] = df['ApplicantIncome'] + df['CoapplicantIncome']
+
+df['Applicant_Tag'] = df.apply(
+    lambda row :'Premium' if row['Total_Income'] > 10000 and row['Credit_History'] == 1.0 else 'Stadard',axis=1
+)
+print(df['Applicant_Tag'].value_counts())
+
+print("\n--- Sirf Premium Applicants Ka Data ---")
+
+# Boolean Indexing ka istemal
+premium_applicants_df = df[df['Applicant_Tag'] == 'Premium']
+
+# Result dikhao
+print(premium_applicants_df)
+
+# Ek aur Logical Check: Dekhte hain ke inki count 5 hi hai ya nahi
+print(f"\nTotal Premium Applicants Rows: {premium_applicants_df.shape[0]}")
+
+
+
+
+
+# make chart numeric for plotting ......
+
+# master_summary['Rejection_Rate (%)'] = master_summary['Rejection Rate (%)'].str.replace('%', '').astype(float)
+
+
+# plt.figure(figsize=(12, 6)) 
+
+
+# sns.barplot(
+#     x='Category',                 
+#     y='Rejection_Rate (%)',        
+#     hue='Factor',                   
+#     data=master_summary,
+#     palette='viridis'               
+# )
+
+# plt.title('Loan Application Rejection Risk by Key Applicant Factors', fontsize=16)
+# plt.ylabel('Rejection Rate (%)', fontsize=12)
+# plt.xlabel('Category', fontsize=12)
+# plt.xticks(rotation=45, ha='right') 
+# plt.legend(title='Risk Factor')
+# plt.grid(axis='y', linestyle='--', alpha=0.7) 
+# plt.tight_layout() 
+
+# plt.show() 
+
+
