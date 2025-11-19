@@ -83,7 +83,7 @@ df['Total_Income'] = df['ApplicantIncome'] + df['CoapplicantIncome']
 df['Applicant_Tag'] = df.apply(
     lambda row :'Premium' if row['Total_Income'] > 10000 and row['Credit_History'] == 1.0 else 'Stadard',axis=1
 )
-print(df['Applicant_Tag'].value_counts())
+# print(df['Applicant_Tag'].value_counts())
 
 print("\n--- Sirf Premium Applicants Ka Data ---")
 
@@ -91,12 +91,12 @@ print("\n--- Sirf Premium Applicants Ka Data ---")
 premium_applicants_df = df[df['Applicant_Tag'] == 'Premium']
 
 # Result dikhao
-print(premium_applicants_df)
+# print(premium_applicants_df)
 
 # Ek aur Logical Check: Dekhte hain ke inki count 5 hi hai ya nahi
-print(f"\nTotal Premium Applicants Rows: {premium_applicants_df.shape[0]}")
-
-
+# print(f"\nTotal Premium Applicants Rows: {premium_applicants_df.shape[0]}")
+premium_unmarried = df[(df['Applicant_Tag'] == 'Premium') & (df['Married'] == 'No')]
+print(premium_unmarried)
 
 
 
